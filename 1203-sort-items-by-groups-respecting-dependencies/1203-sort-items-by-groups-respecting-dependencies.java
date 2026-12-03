@@ -1,10 +1,17 @@
 class Solution {
     public int[] sortItems(int n, int m, int[] group, List<List<Integer>> beforeItems) {
         for (int i = 0; i < n; i++) {
-            if (group[i] == -1) {
+            if (group[i] == -1)
                 group[i] = m++;
-            }
         }
+
+        Map<Integer, List<Integer>> groupItems = new HashMap<>();
+
+        for (int i = 0; i < m; i++)
+            groupItems.put(i, new ArrayList<>());
+
+        for (int i = 0; i < n; i++)
+            groupItems.get(group[i]).add(i);
 
         List<List<Integer>> itemGraph = new ArrayList<>();
         List<List<Integer>> groupGraph = new ArrayList<>();
@@ -39,12 +46,8 @@ class Solution {
         List<Integer> answer = new ArrayList<>();
 
         for (int g : sortedGroups) {
-            List<Integer> items = new ArrayList<>();
 
-            for (int i = 0; i < n; i++) {
-                if (group[i] == g)
-                    items.add(i);
-            }
+            List<Integer> items = groupItems.get(g);
 
             List<Integer> sortedItems = topoSortItems(itemGraph, itemIndegree, items);
 
@@ -54,7 +57,9 @@ class Solution {
             answer.addAll(sortedItems);
         }
 
-        return answer.stream().mapToInt(Integer::intValue).toArray();
+        return answer.stream()
+                .mapToInt(Integer::intValue)
+                .toArray();
     }
 
     private List<Integer> topoSort(
